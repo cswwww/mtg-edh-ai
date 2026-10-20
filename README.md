@@ -139,3 +139,23 @@ python3 scripts/build_vector_db.py        # 中断后重跑自动续传
 - 约 294 个 oracle(主要为衍生物/特殊版式)无中文名;指挥官合法卡的中文规则文本覆盖率 100%
 - 部分炼金术(Alchemy)数字卡的双面详情未完全抓取(`fetch_details.py` 可随时续跑)
 - `prices` 为 Scryfall 美元价;人民币价格可走 mtgch 接口按需补
+
+## Secret Lair 资料库(站内页)
+
+顶栏「Secret Lair」进入(`#/lair`):128 场 Secret Lair 发售批次浏览(按发售 / 按卡牌双视图、
+年份/类型/排序筛选、搜索、drop 结构与赠卡、卡牌详情(中英规则切换、价格、所在 drop)、CSV 导出)。
+页面组件 `web/src/components/LairVault.vue`,数据包 `web/public/sl-data.js`(gitignored,由工具维护)。
+
+数据更新(在 `web/` 目录下运行,详见 `web/tools/docs/UPDATING.md`):
+
+```bash
+python3 tools/slvault.py refresh --only-price   # 刷价格(最常用,约 30 秒)
+python3 tools/slvault.py scan-new --set SLD     # 看 Scryfall 出了什么新印次
+python3 tools/slvault.py add-card SLD 2202      # 补一张新卡
+python3 tools/slvault.py add-release specs/x.json  # 按规格新增一场发售
+python3 tools/slvault.py verify                 # 任何写入后跑一遍校验
+```
+
+- 工具只依赖标准库;写入原子化 + 自动备份到 `web/tools/backup/` + 回读校验
+- `zh` / `zh_t` / `zh_o`(简中译名/中文规则)为本地维护字段,`refresh` 不会覆盖
+- 更新后刷新页面即生效(vite 直接伺服 public/ 下文件)

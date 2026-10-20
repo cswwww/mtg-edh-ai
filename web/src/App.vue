@@ -9,6 +9,7 @@ import SlangPanel from './components/SlangPanel.vue'
 import TagPicker from './components/TagPicker.vue'
 import TypePicker from './components/TypePicker.vue'
 import DeckView from './components/DeckView.vue'
+import LairVault from './components/LairVault.vue'
 
 onMounted(() => {
   loadMeta()
@@ -66,8 +67,29 @@ function toggleMode() {
       </div>
       <div v-if="route === 'home'" class="min-w-0 flex-1"><SearchBar /></div>
       <div v-else class="min-w-0 flex-1 text-[11px] text-faint">
-        管理多套牌表并查看标签拆解分析(点左上「早晚能找到卡」回主页)
+        <template v-if="route === 'deck'">
+          管理多套牌表并查看标签拆解分析(点左上「早晚能找到卡」回主页)
+        </template>
+        <template v-else>Secret Lair 资料库 · 发售批次 / 卡牌 / 赠卡检索(点右上「Secret Lair」回主页)</template>
       </div>
+      <button
+        class="ml-auto flex shrink-0 items-center gap-1.5 rounded-sm border px-3 py-1.5 text-[11px] tracking-widest transition-colors"
+        :class="route === 'lair'
+          ? 'border-golddim bg-golddim/40 font-bold text-gold'
+          : 'border-line bg-panel2 text-mute hover:border-golddim hover:text-parch'"
+        :title="route === 'lair' ? '回到标签找卡主页' : 'Secret Lair 资料库'"
+        @click="go(route === 'lair' ? 'home' : 'lair')"
+      >
+        <svg viewBox="0 0 32 32" width="14" height="14" aria-hidden="true">
+          <defs>
+            <linearGradient id="lairg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#d4a437"/><stop offset="1" stop-color="#f4ecd8"/>
+            </linearGradient>
+          </defs>
+          <path d="M16 2l3.2 9.4L29 14.6l-9.8 3.2L16 27l-3.2-9.2L3 14.6l9.8-3.2z" fill="url(#lairg)"/>
+        </svg>
+        Secret Lair
+      </button>
     </header>
 
     <template v-if="route === 'home'">
@@ -110,7 +132,8 @@ function toggleMode() {
       </div>
     </template>
 
-    <DeckView v-else />
+    <DeckView v-else-if="route === 'deck'" />
+    <LairVault v-else />
 
     <CardDetail />
     <SlangPanel />

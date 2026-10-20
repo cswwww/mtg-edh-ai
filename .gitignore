@@ -40,3 +40,8 @@ web/.npmrc
 # ---- 保留进库的小数据 ----
 !data/slang.txt
 !data/tagdict.txt
+
+# ---- Secret Lair 资料库 ----
+# 数据包由 web/tools/slvault.py 维护(可从 Scryfall 重建),备份不放库里
+web/public/sl-data.js
+web/tools/backup/

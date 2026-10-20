@@ -1,12 +1,18 @@
 import { reactive, ref, watch } from 'vue'
 
-// ---------------- 路由(hash):#/ 标签找卡主页,#/deck 牌表标签分析 ----------------
-export const route = ref(window.location.hash === '#/deck' ? 'deck' : 'home')
+// ---------------- 路由(hash):#/ 标签找卡主页,#/deck 牌表标签分析,#/lair Secret Lair 资料库 ----------------
+function parseRoute() {
+  const h = window.location.hash
+  if (h === '#/deck') return 'deck'
+  if (h === '#/lair') return 'lair'
+  return 'home'
+}
+export const route = ref(parseRoute())
 window.addEventListener('hashchange', () => {
-  route.value = window.location.hash === '#/deck' ? 'deck' : 'home'
+  route.value = parseRoute()
 })
 export function go(r) {
-  window.location.hash = r === 'deck' ? '/deck' : '/'
+  window.location.hash = r === 'deck' ? '/deck' : r === 'lair' ? '/lair' : '/'
 }
 
 const SAVED_SIZE = localStorage.getItem('mtg-view-size')

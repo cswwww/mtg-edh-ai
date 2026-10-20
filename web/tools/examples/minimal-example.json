@@ -1,0 +1,27 @@
+{
+  "title": "My New Drop Series",
+  "date": "2026-12-01",
+  "kind": "drop_series",
+  "tags": [
+    "测试"
+  ],
+  "drops": [
+    {
+      "name": "Drop One",
+      "desc": "示例",
+      "cards": [
+        {
+          "id": "SLD-1858",
+          "note": "示例备注"
+        }
+      ],
+      "bonus": [
+        {
+          "miss": true,
+          "n": "未公开卡",
+          "note": "随机/未公开"
+        }
+      ]
+    }
+  ]
+}

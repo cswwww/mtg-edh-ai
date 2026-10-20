@@ -1,0 +1,433 @@
+{
+  "title": "Summer Superdrop 2025",
+  "full": "Secret Lair Drop Series: Summer Superdrop 2025",
+  "kind": "drop_series",
+  "date": "2025-06-09",
+  "img": "https://files.mtg.wiki/Summer_Superdrop_2025.jpg",
+  "set": "SLD",
+  "desc": "Adjacent to the Final Fantasy release, this superdrop contains three Final Fantasy-themed drops, each with artwork depicting characters, spells, and weapons from across the Final Fantasy video franchise. Each of these drops will be available in non-foil and rainbow foil in limited quantities. Additionally, these drops will be printed in English and Japanese. Each card in these drops features a \"game identifier\" in the information below the text box, identifying the specific FF video game that its art and mechanics relate to.",
+  "size": "6 drops (28 cards)",
+  "wiki": "https://mtg.wiki/page/Secret_Lair_Drop_Series%3A_Summer_Superdrop_2025",
+  "tags": [],
+  "pmin": 29.99,
+  "drops": [
+    {
+      "name": "Final Fantasy: Game Over",
+      "desc": "Five skinned sorcery-speed board wipes depicting game ending events in the Final Fantasy video game series. Universes Beyond",
+      "hidden": false,
+      "pseudo": false,
+      "prices": [
+        {
+          "k": "非闪",
+          "v": "$29.99"
+        },
+        {
+          "k": "传统闪",
+          "v": "$39.99"
+        }
+      ],
+      "pmin": 29.99,
+      "cards": [
+        {
+          "id": "SLD-1858",
+          "na": "Nestor Ossandan Leal",
+          "note": "FFX. Skinned Day of Judgment",
+          "dn": "Spira's Punishment",
+          "tok": false
+        },
+        {
+          "id": "SLD-1859",
+          "na": "Aurore Folny",
+          "note": "FFVIII. Skinned Temporal Extortion",
+          "dn": "Absorb into Time",
+          "tok": false
+        },
+        {
+          "id": "SLD-1860",
+          "na": "Evyn Fong",
+          "note": "FFVI. Skinned Toxic Deluge",
+          "dn": "Merciless Poisoning",
+          "tok": false
+        },
+        {
+          "id": "SLD-1861",
+          "na": "Nestor Ossandan Leal",
+          "note": "FFXV. Skinned Praetor's Grasp",
+          "dn": "Unseat the Ursurper",
+          "tok": false
+        },
+        {
+          "id": "SLD-1862",
+          "na": "Joshua Raphael",
+          "note": "FFVII. Skinned Star of Extinction",
+          "dn": "Meteorfall",
+          "tok": false
+        }
+      ],
+      "bonus": []
+    },
+    {
+      "name": "Final Fantasy: Weapons",
+      "desc": "Five skinned artifact cards depicting weapons seen in the Final Fantasy video game series. Universes Beyond",
+      "hidden": false,
+      "pseudo": false,
+      "prices": [
+        {
+          "k": "非闪",
+          "v": "$29.99"
+        },
+        {
+          "k": "传统闪",
+          "v": "$39.99"
+        }
+      ],
+      "pmin": 29.99,
+      "cards": [
+        {
+          "id": "SLD-1863",
+          "na": "Luisa J. Preissler",
+          "note": "FFX. Skinned Staff of the Storyteller. First foil reprinting.",
+          "dn": "Yunas Sending Staff",
+          "tok": false
+        },
+        {
+          "id": "SLD-1864",
+          "na": "Joshua Raphael",
+          "note": "FFXVI. Skinned Blade of Selves",
+          "dn": "Clive's Invictus Blade",
+          "tok": false
+        },
+        {
+          "id": "SLD-1865",
+          "na": "Magali Villeneuve",
+          "note": "FFXVII. Skinned Umezawa's Jitte",
+          "dn": "Cloud's Buster Sword",
+          "tok": false
+        },
+        {
+          "id": "SLD-1866",
+          "na": "Marie Magny",
+          "note": "FFXIV. Skinned Colossus Hammer",
+          "dn": "Gaia's Dark Hammer",
+          "tok": false
+        },
+        {
+          "id": "SLD-1867",
+          "na": "Yongjae Choi",
+          "note": "FFX. Skinned Sword of Truth and Justice",
+          "dn": "Tidus's Brotherhood Sword",
+          "tok": false
+        }
+      ],
+      "bonus": []
+    },
+    {
+      "name": "Final Fantasy: Grimoire",
+      "desc": "Five skinned sorcery and instant cards depicting types of magic seen in the Final Fantasy video game series. Universes Beyond",
+      "hidden": false,
+      "pseudo": false,
+      "prices": [
+        {
+          "k": "非闪",
+          "v": "$29.99"
+        },
+        {
+          "k": "传统闪",
+          "v": "$39.99"
+        }
+      ],
+      "pmin": 29.99,
+      "cards": [
+        {
+          "id": "SLD-1868",
+          "na": "Anna Steinbauer",
+          "note": "FFX. Skinned Prismatic Ending",
+          "dn": "Yuna's Holy Magic",
+          "tok": false
+        },
+        {
+          "id": "SLD-1869",
+          "na": "Kasia 'Kafis' Zielińska",
+          "note": "FFXIII. Skinned Cyclonic Rift",
+          "dn": "Hope's Aero Magic",
+          "tok": false
+        },
+        {
+          "id": "SLD-1870",
+          "na": "Magali Villeneuve",
+          "note": "FFXV. Skinned Damn",
+          "dn": "Noctis's Death Magic",
+          "tok": false
+        },
+        {
+          "id": "SLD-1871",
+          "na": "Evyn Fong",
+          "note": "FFIX. Skinned Lightning Bolt",
+          "dn": "Vivi's Thunder Magic",
+          "tok": false
+        },
+        {
+          "id": "SLD-1872",
+          "na": "Justyna Dura",
+          "note": "FFVII. Skinned Heroic Intervention",
+          "dn": "Aerith's Curaga Magic",
+          "tok": false
+        }
+      ],
+      "bonus": []
+    },
+    {
+      "name": "The Art of Frank Frazetta: The Second Exhibition",
+      "desc": "Five borderless cards with reused art by noted comic book artist Frank Frazetta (1928-2010). Follow up on The Art of Frank Frazetta (2022).",
+      "hidden": false,
+      "pseudo": false,
+      "prices": [
+        {
+          "k": "非闪",
+          "v": "$29.99"
+        },
+        {
+          "k": "传统闪",
+          "v": "$39.99"
+        }
+      ],
+      "pmin": 29.99,
+      "cards": [
+        {
+          "id": "SLD-1980",
+          "na": "Frank Frazetta",
+          "note": "",
+          "dn": "Deadly Dispute",
+          "tok": false
+        },
+        {
+          "id": "SLD-1981",
+          "na": "Frank Frazetta",
+          "note": "",
+          "dn": "Murderous Rider",
+          "tok": false
+        },
+        {
+          "id": "SLD-1982",
+          "na": "Frank Frazetta",
+          "note": "",
+          "dn": "Zulaport Cutthroat",
+          "tok": false
+        },
+        {
+          "id": "SLD-1983",
+          "na": "Frank Frazetta",
+          "note": "",
+          "dn": "Aggravated Assault",
+          "tok": false
+        },
+        {
+          "id": "SLD-1984",
+          "na": "Frank Frazetta",
+          "note": "Centralized text.",
+          "dn": "Desparate Ritual",
+          "tok": false
+        }
+      ],
+      "bonus": []
+    },
+    {
+      "name": "Artist Series: Phil Foglio",
+      "desc": "Part of the Artist Series. Four cards featuring the art and flavor of Phil Foglio. First announced in December 2020 as a collaboration project with Kaja Foglio.",
+      "hidden": false,
+      "pseudo": false,
+      "prices": [
+        {
+          "k": "非闪",
+          "v": "$29.99"
+        },
+        {
+          "k": "传统闪",
+          "v": "$39.99"
+        }
+      ],
+      "pmin": 29.99,
+      "cards": [
+        {
+          "id": "SLD-2024",
+          "na": "Phil Foglio",
+          "note": "New flavor text",
+          "dn": "Goblin Bombardment",
+          "tok": false
+        },
+        {
+          "id": "SLD-2025",
+          "na": "Phil Foglio",
+          "note": "New flavor text",
+          "dn": "Orcish Lumberjack",
+          "tok": false
+        },
+        {
+          "id": "SLD-2026",
+          "na": "Phil Foglio",
+          "note": "New flavor text",
+          "dn": "Constant Mists",
+          "tok": false
+        },
+        {
+          "id": "SLD-2027",
+          "na": "Phil Foglio",
+          "note": "New flavor text",
+          "dn": "Song of the Dryads",
+          "tok": false
+        }
+      ],
+      "bonus": [
+        {
+          "id": "SLD-7022",
+          "na": "Phil Foglio",
+          "note": "Sketch version",
+          "dn": "Goblin Bombardment"
+        }
+      ]
+    },
+    {
+      "name": "Featuring: Imiri Sakabashira",
+      "desc": "Four borderless cards depicting weird creatures by underground manga artist [https://50wattsbooks.com/collections/imiri-sakabashira Imiri Sakabashira].",
+      "hidden": false,
+      "pseudo": false,
+      "prices": [
+        {
+          "k": "非闪",
+          "v": "$29.99"
+        },
+        {
+          "k": "传统闪",
+          "v": "$39.99"
+        }
+      ],
+      "pmin": 29.99,
+      "cards": [
+        {
+          "id": "SLD-2028",
+          "na": "Imiri Sakabashira",
+          "note": "",
+          "dn": "Consecrated Sphinx",
+          "tok": false
+        },
+        {
+          "id": "SLD-2029",
+          "na": "Imiri Sakabashira",
+          "note": "",
+          "dn": "Resculpt",
+          "tok": false
+        },
+        {
+          "id": "SLD-2030",
+          "na": "Imiri Sakabashira",
+          "note": "",
+          "dn": "Mirage Mirror",
+          "tok": false
+        },
+        {
+          "id": "SLD-2031",
+          "na": "Imiri Sakabashira",
+          "note": "",
+          "dn": "Scion of Draco",
+          "tok": false
+        }
+      ],
+      "bonus": [
+        {
+          "id": "SLD-7023",
+          "na": "Imiri Sakabashira",
+          "note": "With added gold signature",
+          "dn": "Consecrated Sphinx"
+        },
+        {
+          "id": "SLD-7024",
+          "na": "Imiri Sakabashira",
+          "note": "",
+          "dn": "Resculpt"
+        },
+        {
+          "id": "SLD-7025",
+          "na": "Imiri Sakabashira",
+          "note": "",
+          "dn": "Mirage Mirror"
+        },
+        {
+          "id": "SLD-7026",
+          "na": "Imiri Sakabashira",
+          "note": "",
+          "dn": "Scion of Draco"
+        }
+      ]
+    },
+    {
+      "name": "Final Fantasy drops (regular bonus)",
+      "desc": "",
+      "hidden": false,
+      "pseudo": true,
+      "prices": [],
+      "pmin": null,
+      "cards": [],
+      "bonus": [
+        {
+          "id": "SLD-7001",
+          "na": "Stanislav Sherbakov",
+          "note": "FFXVI skinned Feed the Swarm.",
+          "dn": "Primogenesis"
+        },
+        {
+          "id": "SLD-7002",
+          "na": "Yongjae Choi",
+          "note": "FFXV skinned Forge Anew. Reprint from The Lord of the Rings.",
+          "dn": "Armiger Unleashed"
+        },
+        {
+          "id": "SLD-7003",
+          "na": "Evyn Fong",
+          "note": "FFIV skinned Silence.",
+          "dn": "Porom's Silence Magic"
+        }
+      ]
+    },
+    {
+      "name": "Final Fantasy drops (chase cards)",
+      "desc": "",
+      "hidden": true,
+      "pseudo": true,
+      "prices": [],
+      "pmin": null,
+      "cards": [],
+      "bonus": [
+        {
+          "id": "SLD-7004",
+          "na": "Alexander Mokhov",
+          "note": "FFX skinned Solitude representing the [https://finalfantasy.fandom.com/wiki/Aeon_(Final_Fantasy_X) aeon] [https://finalfantasy.fandom.com/wiki/Yojimbo Yojimbo].",
+          "dn": "Yojimbo"
+        },
+        {
+          "id": "SLD-7005",
+          "na": "Luisa J. Preissler",
+          "note": "FFX skinned Subtlety representing the aeon [https://finalfantasy.fandom.com/wiki/Shiva_(Final_Fantasy_X) Shiva].",
+          "dn": "Shiva"
+        },
+        {
+          "id": "SLD-7006",
+          "na": "Anna Pavleeva",
+          "note": "FFX skinned Grief representing the aeon [https://finalfantasy.fandom.com/wiki/Anima_(summon) Anima].",
+          "dn": "Anima"
+        },
+        {
+          "id": "SLD-7007",
+          "na": "Joshua Raphael",
+          "note": "FFX skinned Fury representing the aeon [https://finalfantasy.fandom.com/wiki/Ifrit_(Final_Fantasy_X) Ifrit].",
+          "dn": "Ifrit"
+        },
+        {
+          "id": "SLD-7008",
+          "na": "Christina Kraus",
+          "note": "FFX skinned Endurance representing the trio of aeons the [https://finalfantasy.fandom.com/wiki/Magus_Sisters_(Final_Fantasy_X) Magus Sisters].",
+          "dn": "Magus Sisters"
+        }
+      ]
+    }
+  ]
+}
