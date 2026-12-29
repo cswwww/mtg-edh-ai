@@ -29,7 +29,7 @@ export const MANA = {
 
 export const state = reactive({
   q: '',
-  mode: 'vector', // vector | fts
+  mode: 'vector', // vector | fts | rules
   // 卡牌颜色:默认精确匹配;ccExclude=不含未选(子集);ccPartial=部分匹配(交集)
   cardColors: [],
   ccColorless: false,
@@ -47,6 +47,8 @@ export const state = reactive({
   commander: true,
   tags: INITIAL_TAG ? [INITIAL_TAG] : [], // 标签筛选(复选,交集/并集由 tagMode 决定)
   tagMode: INITIAL_TAG ? 'or' : 'and', // and=交集 | or=并集
+  sets: [],           // 系列筛选(复选并集:该牌印过任一选中系列即命中)
+  setPickerOpen: false,
   sort: INITIAL_TAG ? 'edhrec' : 'rel',
   page: 1,
   pageSize: SAVED_SIZE === 'LIST' ? 120 : 60,
@@ -122,6 +124,7 @@ export async function search(resetPage = true) {
     p.set('tags', state.tags.join(','))
     p.set('tag_mode', state.tagMode)
   }
+  if (state.sets.length) p.set('sets', state.sets.join(','))
   p.set('sort', state.sort)
   p.set('page', state.page)
   p.set('page_size', state.pageSize)
@@ -152,6 +155,16 @@ export function prevPage() {
 export async function loadMeta() {
   try {
     state.meta = await fetchJson('/api/meta')
+  } catch {}
+}
+
+// 系列清单(供 SetPicker 弹窗);首次打开弹窗时加载一次
+export const setsList = ref([])
+export async function loadSets() {
+  if (setsList.value.length) return
+  try {
+    const d = await fetchJson('/api/sets')
+    setsList.value = d.items || []
   } catch {}
 }
 

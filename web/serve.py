@@ -3,8 +3,9 @@
 
 启动: python3 web/serve.py [--port 8103]
 接口:
-  GET /api/search?q=&mode=vector|fts&colors=W,B&cmc_min=&cmc_max=&type=&rarity=
-      &commander=1&keyword=&page=1&page_size=60&sort=rel|edhrec|cmc_asc|cmc_desc|name
+  GET /api/search?q=&mode=vector|fts|rules&colors=W,B&cmc_min=&cmc_max=&type=&rarity=
+      &commander=1&keyword=&sets=M20,MH3&page=1&page_size=60&sort=rel|edhrec|cmc_asc|cmc_desc|name
+  GET /api/sets?q=          # 系列清单(编号/中英名/卡数/图标),q 支持中英与编号过滤
   GET /api/card/{oracle_id}
   GET /api/meta
   POST /api/deck   {text: "1 Sol Ring\n..."} -> 牌表按卡名匹配,返回标签信息
@@ -117,6 +118,69 @@ def tag_index():
         _ai_tag_counts = ai_counts
         _sf_tag_counts = sf_counts
     return _tag_index
+
+
+# ---------------- 系列筛选 ----------------
+_set_index = None
+
+
+def set_index():
+    """{set_code: set(oracle_id)},懒加载自 cards.jsonl 的 all_sets(该牌印过的全部系列),
+    供系列筛选与 /api/sets 卡数统计。"""
+    global _set_index
+    if _set_index is None:
+        idx = {}
+        with open(os.path.join(ROOT, "data", "cards.jsonl"), encoding="utf-8") as f:
+            for line in f:
+                c = json.loads(line)
+                oid = c["oracle_id"]
+                for s in c.get("all_sets") or []:
+                    idx.setdefault(s, set()).add(oid)
+        _set_index = idx
+    return _set_index
+
+
+@app.get("/api/sets")
+def sets_list(q: str = ""):
+    """系列清单:编号/英文名/中文译名/本地卡数/图标,按发售时间倒序。
+    只列库内确有卡牌的系列;q 支持中文名、英文名、编号(大小写不敏感)过滤。"""
+    idx = set_index()
+    raw = {s["code"]: s for s in sets_raw()}
+    items = []
+    for code, oids in idx.items():
+        s = raw.get(code) or {}
+        items.append({
+            "code": code,
+            "name_en": s.get("name") or code,
+            "name_zh": s.get("translated_name") or "",
+            "set_type": s.get("set_type") or "",
+            "released_at": s.get("released_at") or "",
+            "n": len(oids),
+            "icon": f"https://svgs.scryfall.io/sets/{code.lower()}.svg",
+        })
+    items.sort(key=lambda x: x["released_at"], reverse=True)
+    ql = (q or "").strip().lower()
+    if ql:
+        items = [it for it in items
+                 if ql in it["code"].lower() or ql in it["name_en"].lower()
+                 or ql in it["name_zh"].lower()]
+    return {"items": items}
+
+
+_sets_raw_list = None
+
+
+def sets_raw():
+    """sets.json 原始数组,懒加载。"""
+    global _sets_raw_list
+    if _sets_raw_list is None:
+        try:
+            with open(os.path.join(ROOT, "data", "raw", "sets.json"),
+                      encoding="utf-8") as f:
+                _sets_raw_list = json.load(f)
+        except Exception:
+            _sets_raw_list = []
+    return _sets_raw_list
 
 
 # ---------------- Tagger 标签中英对照 ----------------
@@ -320,6 +384,176 @@ def name_hits(q, limit=80):
     return uniq
 
 
+# ---------------- 规则文本模糊检索 ----------------
+_rules_idx = None
+
+# 中文规则文本的简繁/新旧译法差异归一:"之"是旧式译法(=的),"由你操控"="你操控"
+_RULES_CHARMAP = str.maketrans({
+    "之": "的", "於": "于", "為": "为", "爲": "为", "個": "个", "們": "们",
+    "時": "时", "將": "将", "無": "无", "張": "张", "棄": "弃", "庫": "库",
+    "頂": "顶", "該": "该", "與": "与", "從": "从", "這": "这", "裝": "装",
+    "備": "备", "擊": "击", "場": "场", "數": "数", "體": "体", "類": "类",
+    "進": "进", "過": "过", "選": "选", "擇": "择", "點": "点", "滅": "灭",
+    "產": "产", "費": "费", "獲": "获", "得": "得", "應": "应", "頭": "头",
+    "發": "发", "結": "结", "界": "界", "犧": "牺", "牲": "牲", "偉": "伟",
+    "跡": "迹", "象": "象", "則": "则", "剎": "刹", "那": "那", "閃": "闪",
+    "現": "现", "軍": "军", "隊": "队", "傷": "伤", "害": "害", "勢": "势",
+})
+
+
+def _norm_rules(s):
+    """规则文本归一:小写 + 简繁/译法映射 + 去标点空白,只留中英文字母数字。"""
+    s = (s or "").lower().translate(_RULES_CHARMAP)
+    s = s.replace("由你操控", "你操控")
+    return _re_name.sub(r"[^a-z0-9一-鿿]", "", s)
+
+
+def rules_index():
+    """规则文本索引,懒加载自 cards.jsonl。
+
+    cards[i] = {oid, rank, cmc, name_en, text_all, clauses:[(norm, 原文, lang)]}
+    post = {二字 gram: [card_idx]} 倒排表。
+    文本来源:oracle 规则(中英)+ 双面/分牌各面规则(中英);不含风味文本。"""
+    global _rules_idx
+    if _rules_idx is not None:
+        return _rules_idx
+    cards, post = [], {}
+    with open(os.path.join(ROOT, "data", "cards.jsonl"), encoding="utf-8") as f:
+        for line in f:
+            c = json.loads(line)
+            texts = []
+            if c.get("oracle_text_zh"):
+                texts.append(("zh", c["oracle_text_zh"]))
+            if c.get("oracle_text_en"):
+                texts.append(("en", c["oracle_text_en"]))
+            for face in c.get("faces") or []:
+                if face.get("text_zh"):
+                    texts.append(("zh", face["text_zh"]))
+                if face.get("text_en"):
+                    texts.append(("en", face["text_en"]))
+            clauses, all_norm = [], []
+            for lang, t in texts:
+                for cl in re.split(r"[\n。；;!?！？]", t):
+                    n = _norm_rules(cl)
+                    if len(n) < 3:
+                        continue
+                    clauses.append((n, cl.strip(" ，,。；;（）()·."), lang))
+                    all_norm.append(n)
+            if not clauses:
+                continue
+            i = len(cards)
+            cards.append({"oid": c["oracle_id"],
+                          "rank": c.get("edhrec_rank") or 9_999_999,
+                          "cmc": c.get("cmc") or 0,
+                          "name_en": c.get("name_en") or "",
+                          "text_all": "".join(all_norm),
+                          "clauses": clauses})
+            grams = {n[i:i + 2] for n in all_norm for i in range(len(n) - 1)}
+            for g in grams:
+                post.setdefault(g, []).append(i)
+    _rules_idx = {"cards": cards, "post": post}
+    print(f"[rules] index built: {len(cards)} cards, {len(post)} bigrams")
+    return _rules_idx
+
+
+def rules_hits(q, limit=500):
+    """规则文本模糊检索,返回 [(oid, match, score)] 按相关度降序。
+
+    match = {"text": 命中的原文子句, "lang": "zh" | "en", "exact": bool}
+    两层:整段文本包含查询词 -> 精确层(按 EDHREC 排名);
+    否则按查询的字二元组覆盖度召回候选,difflib 与子句精排取模糊层。
+    同一层内分数高者前;译法差异(之/的、由你操控/你操控、简繁)已归一,不影响命中。"""
+    idx = rules_index()
+    cards, post = idx["cards"], idx["post"]
+    nq = _norm_rules(q)
+    if len(nq) < 2:
+        return []
+    uq = {nq[i:i + 2] for i in range(len(nq) - 1)} or {nq}
+
+    # 第一层:整段规则(归一后)包含查询词
+    exact = [i for i, c in enumerate(cards) if nq in c["text_all"]]
+    exact.sort(key=lambda i: cards[i]["rank"])
+    exact_set = set(exact)
+
+    # 第二层:二元组覆盖召回 + difflib 子句精排
+    cnt = {}
+    for g in uq:
+        for i in post.get(g, ()):
+            cnt[i] = cnt.get(i, 0) + 1
+    need = max(2, int(0.4 * len(uq)))
+    cand = sorted(((n, i) for i, n in cnt.items()
+                   if n >= need and i not in exact_set), reverse=True)
+    fuzzy = []
+    for cover, i in cand[:400]:
+        c = cards[i]
+        cover /= len(uq)
+        best, best_cl = 0.0, None
+        for n_cl, orig, lang in c["clauses"]:
+            if nq in n_cl:
+                r = 1.0
+            elif len(n_cl) > len(nq) * 3 + 12:
+                continue  # 子句远长于查询,difflib 比率无意义,交给覆盖度
+            else:
+                r = difflib.SequenceMatcher(None, nq, n_cl).ratio()
+            if r > best:
+                best, best_cl = r, (orig, lang)
+        score = 0.4 * cover + 0.6 * best
+        if score >= 0.45 and best_cl:
+            fuzzy.append((score, c["rank"], i, best_cl))
+    fuzzy.sort(key=lambda x: (-x[0], x[1]))
+
+    out = []
+    for i in exact[:400]:
+        c = cards[i]
+        match = next(((o, l) for n_cl, o, l in c["clauses"] if nq in n_cl), None)
+        orig, lang = match if match else (q.strip(), "zh")
+        out.append((c["oid"], {"text": orig, "lang": lang, "exact": True}, 1.0))
+    for score, _, i, (orig, lang) in fuzzy[:limit]:
+        c = cards[i]
+        out.append((c["oid"], {"text": orig, "lang": lang, "exact": False},
+                    round(score, 4)))
+    return out
+
+
+def _rules_response(q, where, page, page_size, sort):
+    """规则文本模糊检索的统一响应(rules 模式与卡名模式兜底共用)。
+
+    返回 None 表示规则层完全无命中(调用方继续走后续兜底)。"""
+    hits = rules_hits(q)
+    if not hits:
+        return None
+    match_map, score_map, oids = {}, {}, []
+    for oid, match, score in hits:
+        oids.append(oid)
+        match_map[oid] = match
+        score_map[oid] = score
+    cond = "oracle_id IN (" + ", ".join(f"'{o}'" for o in oids) + ")"
+    if where:
+        cond = where + " AND " + cond
+    rows = tbl.search().where(cond).limit(len(oids)).to_list()
+    for r in rows:
+        r.pop("vector", None)
+        r.pop("card", None)
+        r.pop("text", None)
+        r["rules_match"] = match_map[r["oracle_id"]]
+        r["rules_score"] = score_map[r["oracle_id"]]
+    if sort == "edhrec":
+        rows.sort(key=lambda r: r.get("edhrec_rank") or 9_999_999)
+    elif sort == "cmc_asc":
+        rows.sort(key=lambda r: r.get("cmc") or 0)
+    elif sort == "cmc_desc":
+        rows.sort(key=lambda r: r.get("cmc") or 0, reverse=True)
+    elif sort == "name":
+        rows.sort(key=lambda r: r.get("name_en") or "")
+    else:  # rel:精确包含 > 模糊相似,分数相同按 EDHREC 排名
+        rows.sort(key=lambda r: (0 if r["rules_match"]["exact"] else 1,
+                                 -r["rules_score"],
+                                 r.get("edhrec_rank") or 9_999_999))
+    return {"total": len(rows), "page": page, "page_size": page_size,
+            "items": rows[(page - 1) * page_size: page * page_size],
+            "rules": True}
+
+
 def build_where(colors, cmc_min, cmc_max, type_, rarity, commander, keyword, dfc, ci_mode="",
                 color_field="ci", color_mode="within", cmc_sel="",
                 cc_colors="", cc_colorless=0, cc_multi=0, cc_exclude=0, cc_partial=0,
@@ -482,6 +716,7 @@ def search(
     ci_colorless: int = 0,
     tags: str = "",               # 标签筛选,逗号分隔,多选语义由 tag_mode 决定
     tag_mode: str = "and",        # and=交集(同时命中) | or=并集(命中任一)
+    sets: str = "",               # 系列筛选(该牌印过的全部系列并集),逗号分隔编号
     cmc_sel: str = "",            # 总法术力多选,逗号分隔,11 表示 11+
     max_dist: float = 0.55,   # 向量语义相关度阈值(cosine 距离,越小越相关)
     sort: str = "rel",
@@ -521,6 +756,18 @@ def search(
                 oids = s if oids is None else (oids & s)
                 if not oids:
                     break
+        if not oids:
+            return {"total": 0, "page": page, "page_size": page_size, "items": []}
+        id_list = ", ".join(f"'{o}'" for o in oids)
+        where = (where + " AND " if where else "") + f"oracle_id IN ({id_list})"
+
+    # ---- 系列过滤:命中任一选中系列即可(按 all_sets,即该牌印过的全部系列) ----
+    if sets.strip():
+        sel = [s.strip().upper().replace("'", "") for s in sets.split(",") if s.strip()]
+        idx = set_index()
+        oids = set()
+        for s in sel:
+            oids |= idx.get(s, set())
         if not oids:
             return {"total": 0, "page": page, "page_size": page_size, "items": []}
         id_list = ", ".join(f"'{o}'" for o in oids)
@@ -626,6 +873,11 @@ def search(
                         scores[oid] = scores.get(oid, 0.0) + 0.05 * min(hits, 3)
 
         fused = sorted(scores, key=scores.get, reverse=True)
+        if not fused:
+            # 语义路全空(查询完全超出向量阈值):规则文本模糊兜底
+            rb = _rules_response(q, where, page, page_size, sort)
+            if rb is not None:
+                return rb
         total = len(fused)
         page_ids = fused[(page - 1) * page_size: page * page_size]
         rows = [meta_rows[oid] for oid in page_ids]
@@ -635,6 +887,13 @@ def search(
             r.pop("text", None)
         return {"total": total, "page": page, "page_size": page_size,
                 "items": rows, "hybrid": True}
+
+    # 规则文本路:卡牌规则叙述(含双面各面)模糊匹配,先精确包含后模糊相似
+    if mode == "rules" and q.strip():
+        rb = _rules_response(q, where, page, page_size, sort)
+        if rb is not None:
+            return rb
+        return {"total": 0, "page": page, "page_size": page_size, "items": []}
 
     # 卡名模式:拼音首字母 + 三层卡名匹配(子串/前缀/模糊),FTS 殿后
     if mode == "fts" and q.strip():
@@ -649,27 +908,19 @@ def search(
             cond = (where + " AND " if where else "") + f"oracle_id IN ({id_list})"
             nm_rows = {r["oracle_id"]: r
                        for r in tbl.search().where(cond).limit(len(ordered_ids)).to_list()}
-            fq = tbl.search(q, query_type="fts")
-            if where:
-                fq = fq.where(where)
-            seen, merged = set(), []
-            for oid in ordered_ids:
-                r = nm_rows.get(oid)
-                if r:
-                    merged.append(r)
-                    seen.add(oid)
-            if not merged:
-                # 名字完全没命中时,用 FTS 兜底(规则文本里的词)
-                for r in fq.limit(50).to_list():
-                    if r["oracle_id"] not in seen:
-                        merged.append(r)
-                        seen.add(r["oracle_id"])
-            for r in merged:
-                r.pop("vector", None)
-                r.pop("card", None)
-                r.pop("text", None)
-            return {"total": len(merged), "page": page, "page_size": page_size,
-                    "items": merged[(page - 1) * page_size: page * page_size]}
+            merged = [nm_rows[oid] for oid in ordered_ids if oid in nm_rows]
+            if merged:
+                for r in merged:
+                    r.pop("vector", None)
+                    r.pop("card", None)
+                    r.pop("text", None)
+                return {"total": len(merged), "page": page, "page_size": page_size,
+                        "items": merged[(page - 1) * page_size: page * page_size]}
+        # 卡名/拼音都没命中(或被筛选条件过滤光):规则文本模糊兜底,
+        # 比 FTS 关键词更适合"规则片段"式输入;规则层也无命中时继续走 FTS
+        rb = _rules_response(q, where, page, page_size, sort)
+        if rb is not None:
+            return rb
 
     if mode == "vector" and q.strip():
         qv = next(iter(model().embed([expand_query(q)[0]])))
@@ -696,6 +947,12 @@ def search(
         query = query.order_by([{"column_name": "edhrec_rank"}]).select(LIST_COLS)
 
     total = query.limit(100000).to_arrow().num_rows
+    if (mode == "vector" and q.strip() and total == 0
+            and sort in ("edhrec", "cmc_asc", "cmc_desc", "name")):
+        # 带排序的语义搜索无阈值内结果:规则文本模糊兜底
+        rb = _rules_response(q, where, page, page_size, sort)
+        if rb is not None:
+            return rb
     rows = (query.limit(page_size).offset((page - 1) * page_size)
             .to_list())
     for r in rows:

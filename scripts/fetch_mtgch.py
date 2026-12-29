@@ -39,8 +39,20 @@ def main():
     else:
         sets = get_json(f"{BASE}/api/v1/sets/")
         json.dump(sets, open(SETS_FILE, "w"))
-    todo = [s for s in sets
-            if not os.path.exists(os.path.join(RAW_DIR, f"{s['code']}.json"))]
+    def is_stale(s):
+        """本地缓存过期:文件缺失,或卡数少于 sets.json 的 card_count。
+        系列在 spoil 期首次下载时往往不完整,之后 mtgch 补全需重新拉取。"""
+        p = os.path.join(RAW_DIR, f"{s['code']}.json")
+        if not os.path.exists(p):
+            return True
+        try:
+            lc = json.load(open(p)).get("count") or 0
+        except Exception:
+            return True
+        sc = s.get("card_count") or 0
+        return bool(sc) and lc < sc
+
+    todo = [s for s in sets if is_stale(s)]
     print(f"sets total={len(sets)} remaining={len(todo)}", flush=True)
 
     calls = 0

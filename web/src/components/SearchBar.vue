@@ -5,6 +5,20 @@ import { state, search } from '../store'
 const modes = [
   { v: 'vector', t: '语义' },
   { v: 'fts', t: '卡名' },
+  { v: 'rules', t: '规则' },
+]
+const placeholders = {
+  vector: '中文 / 拼音首字母(如 ygj)/ 卡名,或描述效果:每当有生物死去时抓牌',
+  fts: '卡名精确/模糊:阳光 / sol ring / 拼音首字母 lyyj',
+  rules: '规则文本(支持译法差异与简繁):由你操控之生物为目标',
+}
+const placeholder = computed(() => placeholders[state.mode] || placeholders.vector)
+
+// 各搜索模式的检索链路(tips 展示)
+const chains = [
+  { v: 'vector', t: '语义', chain: '向量 + 全文 + 拼音 + 标签,四路 RRF 融合;全空时规则模糊兜底' },
+  { v: 'fts', t: '卡名', chain: '首字母 > 子串 > 模糊;全空时规则模糊兜底,再退全文关键词' },
+  { v: 'rules', t: '规则', chain: '规则子串包含 > 字二元组召回 + 相似度精排' },
 ]
 const sorts = [
   { v: 'rel', t: '按相关度' },
@@ -100,7 +114,7 @@ function toggleTag(tag) {
         <input
           v-model="state.q"
           class="w-full rounded-sm border border-line bg-panel2 py-2 pl-3 pr-8 text-sm text-parch placeholder-faint outline-none focus:border-golddim"
-          placeholder="中文 / 拼音首字母(如 ygj)/ 卡名,或描述效果:每当有生物死去时抓牌"
+          :placeholder="placeholder"
           @keyup.enter="search()"
         />
         <button
@@ -126,6 +140,29 @@ function toggleTag(tag) {
         title="查看/编辑语义搜索黑话词典"
         @click="state.slangOpen = true"
       >词典</button>
+      <div class="relative group">
+        <button
+          class="rounded-sm border border-line bg-panel2 px-3 py-2 text-xs tracking-widest text-mute transition-colors hover:border-golddim hover:text-gold"
+          title="查看各搜索模式的检索链路"
+        >链路</button>
+        <div
+          class="absolute right-0 top-full z-40 mt-1 hidden w-96 rounded-sm border border-line bg-panel p-3 text-[11px] leading-relaxed shadow-xl group-hover:block"
+        >
+          <p class="mb-1.5 font-bold tracking-[0.2em] text-parch">搜索链路</p>
+          <div
+            v-for="c in chains"
+            :key="c.v"
+            class="mb-1"
+            :class="state.mode === c.v ? 'text-gold' : 'text-mute'"
+          >
+            <span class="font-bold">{{ c.t }}</span>
+            <span class="ml-1.5" :class="state.mode === c.v ? '' : 'text-faint'">{{ c.chain }}</span>
+          </div>
+          <p class="mt-2 border-t border-line pt-2 text-faint">
+            规则路自动归一:之 = 的、由你操控 = 你操控、常见简繁差异;写错个别字也能靠模糊层命中。结果卡片下的灰字为命中的规则子句。
+          </p>
+        </div>
+      </div>
     </div>
 
     <!-- 语义命中标签:实时挂在搜索栏下,点 chip 加入筛选 -->

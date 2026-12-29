@@ -10,6 +10,7 @@ import TagPicker from './components/TagPicker.vue'
 import TypePicker from './components/TypePicker.vue'
 import DeckView from './components/DeckView.vue'
 import LairVault from './components/LairVault.vue'
+import SetPicker from './components/SetPicker.vue'
 
 onMounted(() => {
   loadMeta()
@@ -138,6 +139,7 @@ function toggleMode() {
     <CardDetail />
     <SlangPanel />
     <TagPicker />
+    <SetPicker />
     <TypePicker />
   </div>
 </template>

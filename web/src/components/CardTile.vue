@@ -50,6 +50,11 @@ const sz = computed(() => sizes[state.size] || sizes.M)
         <template v-if="card.name_zh">{{ card.name_en }}</template>
         <template v-else>{{ card.type_line_en }}</template>
       </p>
+      <p
+        v-if="card.rules_match"
+        class="mt-0.5 line-clamp-3 text-[10px] leading-snug text-mute"
+        :title="card.rules_match.text"
+      >{{ card.rules_match.text }}</p>
       <p class="mt-0.5 flex items-center gap-1 text-[10px] text-mute">
         <span v-if="card.cmc !== null" class="font-num">{{ card.cmc }}</span>
         <span v-if="card.edhrec_rank" class="text-faint">· EDH {{ card.edhrec_rank }}</span>

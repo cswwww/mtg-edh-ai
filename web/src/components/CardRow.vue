@@ -34,11 +34,16 @@ const tagZh = computed(() => {
     @mouseenter="emit('preview', $event, card)"
     @mousemove="emit('preview-move', $event)"
     @mouseleave="emit('preview-leave')"
+    :title="card.rules_match ? card.rules_match.text : undefined"
   >
     <!-- 名称 -->
     <span class="min-w-0">
       <span class="block truncate text-xs font-medium text-parch">{{ card.name_zh || card.name_en }}</span>
       <span v-if="card.name_zh" class="block truncate text-[10px] text-faint">{{ card.name_en }}</span>
+      <span
+        v-if="card.rules_match"
+        class="block truncate text-[10px] italic text-mute"
+      >{{ card.rules_match.text }}</span>
     </span>
     <!-- 类型 -->
     <span class="truncate text-[11px] text-mute">{{ card.type_line_zh || card.type_line_en }}</span>

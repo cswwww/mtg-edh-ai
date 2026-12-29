@@ -42,6 +42,24 @@ const chip = (on) => on
 <template>
   <aside class="w-52 shrink-0 space-y-0 overflow-y-auto border-r border-line bg-panel p-4">
     <div :class="sec">
+      <p :class="h">系列 <span class="text-faint">(多选为并集)</span></p>
+      <div class="flex flex-wrap items-center gap-1">
+        <button
+          class="rounded-sm border border-dashed px-2 py-1 text-[11px] transition-colors"
+          :class="state.sets.length ? 'border-golddim text-gold' : 'border-line text-mute hover:border-golddim hover:text-parch'"
+          @click="state.setPickerOpen = true"
+        >选择系列{{ state.sets.length ? ` · ${state.sets.length}` : '' }}</button>
+        <button
+          v-if="state.sets.length"
+          class="rounded-sm border border-line px-2 py-1 text-[11px] text-faint hover:text-gold"
+          @click="state.sets = []; search()"
+        >清</button>
+      </div>
+      <p v-if="state.sets.length" class="mt-1 break-all text-[10px] leading-relaxed text-faint">{{ state.sets.join(', ') }}</p>
+      <p class="mt-1.5 text-[10px] leading-relaxed text-faint">命中该牌印过的任一选中系列即显示</p>
+    </div>
+
+    <div :class="sec">
       <p :class="h">颜色</p>
       <div class="flex flex-wrap gap-1">
         <button
