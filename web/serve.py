@@ -531,6 +531,13 @@ def _rules_response(q, where, page, page_size, sort):
     if where:
         cond = where + " AND " + cond
     rows = tbl.search().where(cond).limit(len(oids)).to_list()
+    # 防御:表内若出现重复 oracle_id(历史并发写入),只在结果里保留一份
+    seen, uniq = set(), []
+    for r in rows:
+        if r["oracle_id"] not in seen:
+            seen.add(r["oracle_id"])
+            uniq.append(r)
+    rows = uniq
     for r in rows:
         r.pop("vector", None)
         r.pop("card", None)
@@ -955,6 +962,13 @@ def search(
             return rb
     rows = (query.limit(page_size).offset((page - 1) * page_size)
             .to_list())
+    # 防御:表内若出现重复 oracle_id(历史并发写入),只在结果里保留一份
+    seen, uniq = set(), []
+    for r in rows:
+        if r["oracle_id"] not in seen:
+            seen.add(r["oracle_id"])
+            uniq.append(r)
+    rows = uniq
     for r in rows:
         r.pop("vector", None)
         r.pop("card", None)

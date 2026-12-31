@@ -31,7 +31,8 @@ scripts/
   tag_cards.py           # LLM 批量打标(GLM-4-Flash/DeepSeek),增量写入 tags.jsonl
   merge_ai_tags.py       # AI 标签去重合并进 cards.jsonl
   prefer_zhs_images.py   # 卡图就地换中文版本(同步向量库,不重新嵌入)
-  build_vector_db.py     # 嵌入 + 建 LanceDB(断点续传,MTG_DB_DIR 可指定输出目录)
+  build_vector_db.py     # 嵌入 + 建 LanceDB(断点续传,MTG_DB_DIR 可指定输出目录,带排他锁防并发)
+  repair_vector_db.py    # 向量库按 oracle_id 对齐 cards.jsonl(去重行 + 补缺失行 + 重建 FTS)
   query_db.py            # 语义查询 CLI
 ```
 

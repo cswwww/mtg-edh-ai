@@ -65,9 +65,49 @@ def embed_text(r):
     return "\n".join(parts)
 
 
+def make_row(r, v, t):
+    """cards.jsonl 记录 + 向量 + 嵌入文本 -> LanceDB 行(与表 schema 对应)。"""
+    leg = r.get("legalities") or {}
+    return {
+        "vector": np.asarray(v, dtype=np.float32),
+        "oracle_id": r["oracle_id"],
+        "name_en": r.get("name_en"),
+        "name_zh": r.get("name_zh"),
+        "text": t,
+        "colors": " ".join(r.get("colors") or []),
+        "color_identity": " ".join(r.get("color_identity") or []),
+        "cmc": r.get("cmc"),
+        "mana_cost": r.get("mana_cost"),
+        "type_line_en": r.get("type_line_en"),
+        "type_line_zh": r.get("type_line_zh"),
+        "rarity": r.get("rarity"),
+        "layout": r.get("layout"),
+        "is_dfc": bool(r.get("is_dfc")),
+        "commander_legal": leg.get("commander"),
+        "edhrec_rank": r.get("edhrec_rank"),
+        "keywords": r.get("keywords") or [],
+        "sf_tags": r.get("sf_tags") or [],
+        "power": r.get("power"),
+        "toughness": r.get("toughness"),
+        "set_code": r.get("set_code"),
+        "released_at": r.get("released_at"),
+        "image_url": r.get("image_url"),
+        "card": json.dumps(r, ensure_ascii=False),
+    }
+
+
 def main():
     records = [json.loads(l) for l in open(IN)]
     print(f"records: {len(records)}")
+
+    # 排他锁:防止手动重跑与定时重建并发写表(并发 add 曾造成
+    # 424 个 oracle 重复 + 424 个缺失,见 repair_vector_db.py)
+    import fcntl
+    lockf = open(os.path.join(DB_DIR, ".build.lock"), "w")
+    try:
+        fcntl.flock(lockf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        raise SystemExit("另一个 build_vector_db 正在运行,本次退出")
 
     texts = [embed_text(r) for r in records]
     model = TextEmbedding(MODEL_NAME)
@@ -82,6 +122,10 @@ def main():
             print("embeddings already complete")
             tbl, done = existing, True
         elif cnt > 0:
+            if cnt % BATCH != 0:
+                raise SystemExit(
+                    f"表中行数 {cnt} 不是批次 {BATCH} 的倍数,疑似上次中断损坏,"
+                    "请删除该表后全量重建")
             print(f"resume from {cnt}")
             tbl, start = existing, cnt
         else:
@@ -120,35 +164,8 @@ def main():
         for i in range(start, n, BATCH):
             batch_recs = records[i:i + BATCH]
             vecs = list(model.embed(texts[i:i + BATCH]))
-            rows = []
-            for r, v, t in zip(batch_recs, vecs, texts[i:i + BATCH]):
-                leg = r.get("legalities") or {}
-                rows.append({
-                    "vector": np.asarray(v, dtype=np.float32),
-                    "oracle_id": r["oracle_id"],
-                    "name_en": r.get("name_en"),
-                    "name_zh": r.get("name_zh"),
-                    "text": t,
-                    "colors": " ".join(r.get("colors") or []),
-                    "color_identity": " ".join(r.get("color_identity") or []),
-                    "cmc": r.get("cmc"),
-                    "mana_cost": r.get("mana_cost"),
-                    "type_line_en": r.get("type_line_en"),
-                    "type_line_zh": r.get("type_line_zh"),
-                    "rarity": r.get("rarity"),
-                    "layout": r.get("layout"),
-                    "is_dfc": bool(r.get("is_dfc")),
-                    "commander_legal": leg.get("commander"),
-                    "edhrec_rank": r.get("edhrec_rank"),
-                    "keywords": r.get("keywords") or [],
-                    "sf_tags": r.get("sf_tags") or [],
-                    "power": r.get("power"),
-                    "toughness": r.get("toughness"),
-                    "set_code": r.get("set_code"),
-                    "released_at": r.get("released_at"),
-                    "image_url": r.get("image_url"),
-                    "card": json.dumps(r, ensure_ascii=False),
-                })
+            rows = [make_row(r, v, t) for r, v, t in
+                    zip(batch_recs, vecs, texts[i:i + BATCH])]
             tbl.add(rows)
             print(f"{min(i + BATCH, n)}/{n}", flush=True)
 
